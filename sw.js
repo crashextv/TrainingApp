@@ -4,13 +4,13 @@
 //
 // Bei jeder neuen Version BUILD erhöhen – und in allen Dateien der Liste
 // CHECKED die Markierung "build-N" auf dieselbe Zahl setzen.
-const BUILD = 6;
+const BUILD = 7;
 const CACHE = 'training-v' + BUILD;
 const MARK = 'build-' + BUILD;
 
 // Diese Dateien müssen die Markierung enthalten. So merken wir, wenn der
 // Server noch alte Dateien liefert (GitHub braucht manchmal ein paar Minuten).
-const CHECKED = ['./index.html', './app.css', './db.js', './bilder.js', './app.js', './uebung.js', './sammlung.js', './training.js'];
+const CHECKED = ['./index.html', './app.css', './db.js', './bilder.js', './app.js', './uebung.js', './sammlung.js', './training.js', './sicherung.js'];
 const OTHER = [
   './manifest.webmanifest',
   './icons/icon-192.png',

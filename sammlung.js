@@ -1,7 +1,7 @@
 'use strict';
 // Sammlung: Liste je Kategorie (mit Filtern), Übungsansicht, Suche, Favoriten,
 // eigene Kategorien umbenennen/löschen.
-// Markierung für die Offline-Prüfung in sw.js: build-6
+// Markierung für die Offline-Prüfung in sw.js: build-7
 
 // "Kategorien", die es nicht wirklich gibt, sondern nur als Ansicht
 const VIRTUAL = {

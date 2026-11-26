@@ -1,8 +1,8 @@
 'use strict';
 
 // Versionsnummer der App – wird bei jeder Etappe erhöht.
-// Markierung für die Offline-Prüfung in sw.js: build-6
-const APP_VERSION = '5 (Training zusammenstellen)';
+// Markierung für die Offline-Prüfung in sw.js: build-7
+const APP_VERSION = '6 (Datensicherung)';
 
 const view = document.getElementById('view');
 const titleEl = document.getElementById('title');
@@ -112,7 +112,9 @@ function toast(msg, ms = 2500, action) {
 pages.start = {
   title: 'Trainingsplaner',
   async render() {
-    const [cats, exercises, unit] = await Promise.all([allCategories(), DB.all('exercises'), getMeta('unit')]);
+    const [cats, exercises, unit, lastBackup] = await Promise.all([allCategories(), DB.all('exercises'), getMeta('unit'), getMeta('lastBackup')]);
+    // Erinnerung, wenn es Übungen gibt, aber seit über 30 Tagen nicht gesichert wurde
+    const backupOld = exercises.length >= 3 && (!lastBackup || Date.now() - lastBackup > 30 * 86400000);
     const count = id => exercises.filter(e => (e.categories || []).includes(id)).length;
     const nFav = exercises.filter(e => e.favorite).length;
     const tile = (id, sym, name, n) => `<button class="cat-tile" data-go="kategorie/${esc(id)}">
@@ -150,7 +152,10 @@ pages.start = {
         </div>
 
         <div class="menu after-cats">
-          ${menuBtn('sicherung', '💾', 'Sicherung', 'Sammlung speichern und einspielen')}
+          <button class="menu-btn ${backupOld ? 'warn-card' : ''}" data-go="sicherung">
+            <span class="sym">💾</span>
+            <span>Sicherung<small>${esc(backupAgeText(lastBackup))}</small></span>
+          </button>
         </div>
         <div class="status" id="status">Prüfe …</div>
       </div>`;
@@ -181,7 +186,7 @@ function placeholder(title, sym, etappe) {
 }
 
 // Neue Übung: uebung.js – Kategorie-Liste, Übungsansicht, Suche: sammlung.js – Training: training.js
-pages.sicherung = placeholder('Sicherung', '💾', 6);
+// Sicherung: sicherung.js
 
 // ---------- Navigation (Zurück-Taste von Android funktioniert) ----------
 

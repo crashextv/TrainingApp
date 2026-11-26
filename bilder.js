@@ -1,7 +1,7 @@
 'use strict';
 // Bilder: verkleinern, speichern, anzeigen.
 // Bilder liegen im Bereich "images" als { id, blob, w, h }; die Übung merkt sich nur die ids.
-// Markierung für die Offline-Prüfung in sw.js: build-6
+// Markierung für die Offline-Prüfung in sw.js: build-7
 
 const MAX_IMAGES = 5;
 const MAX_SIDE = 1600;   // längste Seite in Pixeln – reicht fürs Handy, spart viel Platz

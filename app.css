@@ -1,4 +1,4 @@
-/* Markierung für die Offline-Prüfung in sw.js: build-6 */
+/* Markierung für die Offline-Prüfung in sw.js: build-7 */
 :root {
   /* Hauptfarbe: Vereinsrot TuRa 1893 */
   --primaer: #a80607;
@@ -428,6 +428,18 @@ button.slot-body:active { background: var(--tint-zart); }
 
 @keyframes flash { from { background: #fff3cd; } to { background: var(--karte); } }
 .slot.flash .slot-body { animation: flash 1.2s ease-out; }
+
+/* ---------- Sicherung ---------- */
+
+.menu-btn.warn-card { background: #fff3cd; border-color: #f0c36d; }
+.menu-btn.warn-card small { color: #7a5800; }
+.status.warn-box { background: #fff3cd; border-color: #f0c36d; color: #5d4300; }
+.backup-state { margin-top: 0; }
+.btn.two-line { flex-direction: column; gap: 2px; padding-top: 10px; padding-bottom: 10px; }
+.btn.two-line small { font-size: 13px; font-weight: 500; opacity: .85; }
+.btn[disabled] { opacity: .5; }
+.warn-text { color: #b71c1c !important; }
+.privacy { margin-top: 28px; }
 
 /* ---------- Knöpfe ---------- */
 

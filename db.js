@@ -5,7 +5,7 @@
 //   categories – Kategorien (7 feste + eigene)
 //   images     – Bilder (getrennt, damit Listen schnell bleiben)
 //   meta       – Einstellungen, letzter Trainingsvorschlag, Verlauf usw.
-// Markierung für die Offline-Prüfung in sw.js: build-6
+// Markierung für die Offline-Prüfung in sw.js: build-7
 const DB = (() => {
   let dbPromise;
 

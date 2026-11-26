@@ -1,6 +1,6 @@
 'use strict';
 // Übung anlegen, ändern, löschen.
-// Markierung für die Offline-Prüfung in sw.js: build-6
+// Markierung für die Offline-Prüfung in sw.js: build-7
 //
 // Aufbau einer Übung:
 // { id, title, text, categories: [ids], effort: 1|2|3,
