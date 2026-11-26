@@ -1,6 +1,6 @@
 'use strict';
-// Übung anlegen, ändern, löschen – und (vorläufig) die einfache Liste je Kategorie.
-// Markierung für die Offline-Prüfung in sw.js: build-3
+// Übung anlegen, ändern, löschen.
+// Markierung für die Offline-Prüfung in sw.js: build-6
 //
 // Aufbau einer Übung:
 // { id, title, text, categories: [ids], effort: 1|2|3,
@@ -55,11 +55,17 @@ function exerciseForm(isNew) {
           id: newId(), isNew: true, title: '', text: '', categories: pre ? [pre] : [],
           effort: 0, season: 'ganzjaehrig', minutes: null, material: '', video: link,
           rating: 0, favorite: false, images: [], created: Date.now(),
+          pics: [], removedImages: [],
         };
       } else {
         const ex = await DB.get('exercises', id);
         if (!ex) return `<div class="placeholder"><div class="sym">🤷</div><p>Diese Übung gibt es nicht mehr.</p></div>`;
-        form = { ...ex, categories: [...(ex.categories || [])], isNew: false };
+        form = {
+          ...ex, categories: [...(ex.categories || [])], isNew: false,
+          // Bilder: erst beim Speichern wirklich hinzufügen/löschen
+          pics: (await loadImages(ex.images)).map(p => ({ ...p, isNew: false })),
+          removedImages: [],
+        };
       }
       const f = form;
       return `
@@ -71,6 +77,13 @@ function exerciseForm(isNew) {
           <label class="field">Beschreibung
             <textarea id="f-text" rows="6" placeholder="Hier den Text einfügen oder schreiben">${esc(f.text)}</textarea>
           </label>
+
+          <div class="field">Bilder <span class="opt">(bis zu ${MAX_IMAGES}, optional)</span>
+            <div class="pics" id="f-pics"></div>
+            <label class="btn pic-add" id="f-pic-add">📷 Bild aus Galerie
+              <input type="file" accept="image/*" multiple hidden id="f-pic-input">
+            </label>
+          </div>
 
           <div class="field">Kategorien <span class="opt">(eine oder mehrere)</span>
             <div class="chips" id="f-cats">${catChips(cats)}</div>
@@ -121,6 +134,16 @@ function exerciseForm(isNew) {
       const text = el('f-text');
       autoGrow(text);
       text.addEventListener('input', () => autoGrow(text));
+
+      // Bilder
+      drawPics();
+      el('f-pic-input').addEventListener('change', e => addPics(e.target));
+      el('f-pics').addEventListener('click', e => {
+        const rm = e.target.closest('[data-rm]');
+        if (rm) { removePic(rm.dataset.rm); return; }
+        const img = e.target.closest('[data-i]');
+        if (img) showImageViewer(form.pics.map(p => p.url), Number(img.dataset.i));
+      });
 
       // Kategorie an-/abhaken, eigene Kategorie anlegen
       el('f-cats').addEventListener('click', async e => {
@@ -173,6 +196,49 @@ function catChips(cats) {
   return cats.map(c => `<button type="button" class="chip ${form.categories.includes(c.id) ? 'on' : ''}" data-id="${esc(c.id)}">
       ${esc(c.sym || '📁')} ${esc(c.name)}</button>`).join('') +
     `<button type="button" class="chip add" data-add>+ Eigene Kategorie</button>`;
+}
+
+// ---------- Bilder im Formular ----------
+
+function drawPics() {
+  const box = document.getElementById('f-pics');
+  if (!box || !form) return;
+  box.innerHTML = form.pics.map((p, i) => `<div class="pic">
+      <img src="${p.url}" alt="" data-i="${i}">
+      <button type="button" class="pic-rm" data-rm="${esc(p.id)}" aria-label="Bild entfernen">✕</button>
+    </div>`).join('');
+  document.getElementById('f-pic-add').hidden = form.pics.length >= MAX_IMAGES;
+}
+
+async function addPics(input) {
+  const files = [...input.files];
+  input.value = ''; // gleiche Datei später nochmal wählbar
+  if (!files.length || !form) return;
+  const room = MAX_IMAGES - form.pics.length;
+  if (files.length > room) toast(`Es passen nur noch ${room} ${room === 1 ? 'Bild' : 'Bilder'} dazu.`, 3000);
+  const add = document.getElementById('f-pic-add');
+  add.classList.add('busy');
+  let failed = 0;
+  for (const file of files.slice(0, room)) {
+    try {
+      const { blob, w, h } = await resizeImage(file);
+      if (!form) return; // Formular inzwischen verlassen
+      form.pics.push({ id: newId(), blob, w, h, url: blobUrl(blob), isNew: true });
+      drawPics();
+    } catch (e) {
+      failed++;
+    }
+  }
+  add.classList.remove('busy');
+  if (failed) toast(failed === 1 ? 'Ein Bild konnte nicht gelesen werden.' : `${failed} Bilder konnten nicht gelesen werden.`, 3500);
+}
+
+function removePic(id) {
+  const i = form.pics.findIndex(p => p.id === id);
+  if (i < 0) return;
+  const [p] = form.pics.splice(i, 1);
+  if (!p.isNew) form.removedImages.push(p.id);
+  drawPics();
 }
 
 function autoGrow(t) {
@@ -236,9 +302,19 @@ async function saveExercise() {
     return;
   }
 
-  const { isNew, ...ex } = f;
+  const { isNew, pics, removedImages, ...ex } = f;
   ex.updated = Date.now();
-  await DB.put('exercises', ex);
+  ex.images = pics.map(p => p.id);
+  try {
+    for (const p of pics.filter(p => p.isNew)) await DB.put('images', { id: p.id, blob: p.blob, w: p.w, h: p.h });
+    await DB.put('exercises', ex);
+  } catch (e) {
+    err.textContent = 'Speichern hat nicht geklappt (Speicher voll?). Bitte ein Bild weniger versuchen.';
+    err.hidden = false;
+    return;
+  }
+  for (const id of removedImages) await DB.del('images', id);
+  pics.forEach(p => { p.isNew = false; });
   toast(isNew ? `„${ex.title}“ gespeichert` : 'Änderungen gespeichert');
   goBack('');
 }
@@ -253,47 +329,9 @@ async function deleteExercise() {
   await DB.del('exercises', form.id);
   for (const img of form.images || []) await DB.del('images', img);
   toast('Übung gelöscht');
-  goBack('');
+  // Die Übungsansicht davor gibt es nicht mehr -> gleich zwei Seiten zurück (zur Liste)
+  if (depth() >= 2) history.go(-2);
+  else goBack('');
 }
 
-// ---------- Liste je Kategorie (einfach; Filter, Suche und Ansicht kommen in Etappe 3) ----------
-
-pages.kategorie = {
-  title: 'Kategorie',
-  async render(catId) {
-    const [cat, all] = await Promise.all([DB.get('categories', catId), DB.all('exercises')]);
-    if (cat) titleEl.textContent = cat.name;
-    const list = all.filter(e => (e.categories || []).includes(catId))
-      .sort((a, b) => a.title.localeCompare(b.title, 'de'));
-    return `
-      ${list.length ? `<ul class="list">${list.map(exerciseRow).join('')}</ul>`
-        : `<div class="placeholder"><div class="sym">${esc(cat ? cat.sym : '📂')}</div>
-            <p>Noch keine Übungen in dieser Kategorie.</p></div>`}
-      <div class="fab-space"></div>
-      <button class="fab" id="fab-new">+ Neue Übung</button>`;
-  },
-  after(catId) {
-    view.querySelectorAll('[data-ex]').forEach(b =>
-      b.addEventListener('click', () => go('aendern/' + b.dataset.ex)));
-    document.getElementById('fab-new').addEventListener('click', () => {
-      sessionStorage.setItem('preCategory', catId);
-      go('neu');
-    });
-  }
-};
-
-function exerciseRow(e) {
-  const s = seasonOf(e.season);
-  const r = RATINGS.find(x => x.v === e.rating);
-  return `<li><button class="ex-row" data-ex="${esc(e.id)}">
-      <span class="ex-main">
-        <span class="ex-title">${esc(e.title)}</span>
-        <span class="ex-info">${effortDots(e.effort)}
-          <span>${s.sym}</span>
-          ${e.minutes ? `<span>${e.minutes} Min.</span>` : ''}
-          ${r ? `<span>${r.sym}</span>` : ''}
-          ${e.video ? '<span>▶️</span>' : ''}</span>
-      </span>
-      <span class="chev">›</span>
-    </button></li>`;
-}
+// Liste je Kategorie, Übungsansicht und Suche: siehe sammlung.js

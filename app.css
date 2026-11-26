@@ -1,4 +1,4 @@
-/* Markierung für die Offline-Prüfung in sw.js: build-3 */
+/* Markierung für die Offline-Prüfung in sw.js: build-6 */
 :root {
   /* Hauptfarbe: Vereinsrot TuRa 1893 */
   --primaer: #a80607;
@@ -224,6 +224,210 @@ h2.section {
 }
 .fab:active { background: var(--primaer-hell); }
 .fab-space { height: 84px; }
+
+/* ---------- Suche ---------- */
+
+.search {
+  position: relative;
+  display: flex; align-items: center;
+  margin-top: 16px;
+}
+.search-sym { position: absolute; left: 14px; font-size: 18px; pointer-events: none; }
+.search input {
+  width: 100%; padding: 14px 48px 14px 44px;
+  border: 1px solid var(--rand); border-radius: 14px;
+  background: var(--karte); color: var(--text);
+  font-family: inherit; font-size: 18px;
+  -webkit-appearance: none; appearance: none;
+}
+.search input::-webkit-search-cancel-button { display: none; }
+.search input:focus { outline: 2px solid var(--primaer-hell); border-color: transparent; }
+.search input:placeholder-shown + .search-clear { display: none; }
+.search-clear {
+  position: absolute; right: 6px;
+  width: 40px; height: 40px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--text-leise); font-size: 18px;
+}
+#search-results { margin-top: 14px; }
+
+/* ---------- Filter in der Liste ---------- */
+
+.filters { display: grid; gap: 8px; margin-bottom: 14px; }
+.flt-row { display: flex; align-items: center; gap: 8px; }
+.flt-label { width: 78px; flex-shrink: 0; font-size: 14px; font-weight: 700; color: var(--text-leise); }
+.seg.small { flex: 1; margin-top: 0; }
+.seg.small .seg-btn { min-height: 44px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.hint.center { text-align: center; margin-top: 12px; }
+.star { color: var(--akzent); }
+.btn.ghost { background: transparent; margin-top: 20px; }
+
+/* ---------- Übungsansicht ---------- */
+
+.ex-head { display: flex; align-items: flex-start; gap: 10px; }
+.ex-h { flex: 1; margin: 4px 0 10px; font-size: 24px; line-height: 1.2; }
+.fav-btn {
+  flex-shrink: 0; width: 52px; height: 52px;
+  border: 1px solid var(--rand); border-radius: 50%;
+  background: var(--karte); color: var(--text-leise);
+  font-size: 28px; line-height: 1;
+}
+.fav-btn.on { color: var(--akzent); border-color: var(--akzent); background: #fff8e1; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.tag {
+  padding: 5px 10px; border-radius: 14px;
+  background: var(--tint); color: var(--primaer);
+  font-size: 14px; font-weight: 700;
+}
+
+.facts {
+  display: grid; gap: 0;
+  margin-bottom: 16px;
+  border: 1px solid var(--rand); border-radius: 14px;
+  background: var(--karte);
+}
+.facts > div { display: flex; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--rand); }
+.facts > div:first-child { border-top: 0; }
+.facts .k { width: 92px; flex-shrink: 0; font-size: 15px; color: var(--text-leise); }
+.facts .v { flex: 1; font-size: 16px; font-weight: 600; }
+
+.video-btn { margin: 0 0 6px; text-decoration: none; }
+
+.ex-text {
+  margin: 12px 0 20px; padding: 14px;
+  border-radius: 14px; background: var(--karte); border: 1px solid var(--rand);
+  font-size: 17px; line-height: 1.5;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.ex-text a { color: var(--primaer); }
+.rate-field { margin-top: 8px; }
+
+/* ---------- Bilder ---------- */
+
+.pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.pics:empty { display: none; }
+.pic { position: relative; aspect-ratio: 1; }
+.pic img {
+  width: 100%; height: 100%; object-fit: cover;
+  border-radius: 10px; border: 1px solid var(--rand); background: #eee;
+}
+.pic-rm {
+  position: absolute; top: 4px; right: 4px;
+  width: 32px; height: 32px; border: 0; border-radius: 50%;
+  background: rgba(0,0,0,.6); color: #fff; font-size: 16px;
+}
+.pic-add { margin-top: 10px; width: 100%; border-style: dashed; color: var(--primaer); }
+.pic-add.busy { opacity: .5; pointer-events: none; }
+.pic-add.busy::after { content: ' …'; }
+
+.ex-pics {
+  display: flex; gap: 8px;
+  margin: 0 -16px 16px; padding: 0 16px;
+  overflow-x: auto; scroll-snap-type: x mandatory;
+}
+/* Bilder immer ganz zeigen (Skizzen dürfen nicht abgeschnitten werden) */
+.ex-pics img {
+  flex: 0 0 82%; height: 260px; min-width: 0; object-fit: contain;
+  border-radius: 12px; border: 1px solid var(--rand); background: var(--karte);
+  scroll-snap-align: center;
+}
+.ex-pics.single img { flex-basis: 100%; height: auto; max-height: 420px; }
+
+.viewer {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  background: #000;
+}
+.viewer img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.viewer-close {
+  position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px;
+  width: 48px; height: 48px; border: 0; border-radius: 50%;
+  background: rgba(255,255,255,.2); color: #fff; font-size: 22px;
+}
+.viewer-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 48px; height: 72px; border: 0; border-radius: 10px;
+  background: rgba(255,255,255,.15); color: #fff; font-size: 40px; line-height: 1;
+}
+.viewer-nav.prev { left: 6px; }
+.viewer-nav.next { right: 6px; }
+.viewer-nav[disabled] { opacity: .2; }
+.viewer-count {
+  position: absolute; bottom: calc(16px + env(safe-area-inset-bottom)); left: 0; right: 0;
+  text-align: center; color: #fff; font-size: 16px;
+}
+
+/* ---------- Training zusammenstellen ---------- */
+
+.settings-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; margin-bottom: 12px; padding: 12px 14px;
+  border: 1px solid var(--rand); border-radius: 12px;
+  background: var(--karte); color: var(--text);
+  font-size: 16px; font-weight: 600; text-align: left;
+}
+.settings {
+  margin-bottom: 16px; padding: 14px 14px 4px;
+  border: 1px solid var(--rand); border-radius: 14px; background: var(--tint-zart);
+}
+.settings .btn.wide { margin-bottom: 12px; }
+
+.unit-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.sum-box {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 10px; border-radius: 14px;
+  background: var(--karte); border: 1px solid var(--rand);
+}
+.sum-box .k { font-size: 13px; font-weight: 700; color: var(--text-leise); text-transform: uppercase; letter-spacing: .03em; }
+.sum-box .v { font-size: 28px; font-weight: 800; color: var(--primaer); }
+.sum-box small { font-size: 13px; color: var(--text-leise); }
+.sum-box.over { border-color: #c62828; background: #fdecea; }
+.sum-box.over .v { color: #c62828; }
+
+.note {
+  margin: 0 0 10px; padding: 10px 12px; border-radius: 10px;
+  background: #fff3cd; color: #5d4300; font-size: 15px; line-height: 1.35;
+}
+
+.unit { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.slot {
+  border: 1px solid var(--rand); border-radius: 14px;
+  background: var(--karte); overflow: hidden;
+}
+.slot-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 8px 6px 14px;
+  background: var(--tint);
+}
+.slot-label { font-size: 14px; font-weight: 800; color: var(--primaer); text-transform: uppercase; letter-spacing: .03em; }
+.reroll {
+  min-height: 40px; padding: 6px 14px;
+  border: 1px solid var(--primaer); border-radius: 20px;
+  background: var(--karte); color: var(--primaer);
+  font-size: 15px; font-weight: 700;
+}
+.reroll:active { background: var(--primaer); color: #fff; }
+.slot-body {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+  width: 100%; padding: 12px 14px;
+  border: 0; background: var(--karte); color: var(--text); text-align: left;
+}
+button.slot-body:active { background: var(--tint-zart); }
+.slot-title { font-size: 19px; font-weight: 700; line-height: 1.25; }
+.slot-title.muted { font-size: 16px; font-weight: 600; color: var(--text-leise); }
+.slot-mat { font-size: 14px; color: var(--text-leise); }
+.slot.final .slot-body { flex-direction: row; align-items: center; justify-content: space-between; }
+.slot.empty { border-style: dashed; }
+
+.stepper { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; }
+.step {
+  width: 44px; height: 44px; border: 1px solid var(--rand); border-radius: 50%;
+  background: var(--karte); color: var(--primaer); font-size: 24px; line-height: 1;
+}
+.step:active { background: var(--tint); }
+
+@keyframes flash { from { background: #fff3cd; } to { background: var(--karte); } }
+.slot.flash .slot-body { animation: flash 1.2s ease-out; }
 
 /* ---------- Knöpfe ---------- */
 

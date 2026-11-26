@@ -1,8 +1,8 @@
 'use strict';
 
 // Versionsnummer der App – wird bei jeder Etappe erhöht.
-// Markierung für die Offline-Prüfung in sw.js: build-3
-const APP_VERSION = '2 (Übungen anlegen)';
+// Markierung für die Offline-Prüfung in sw.js: build-6
+const APP_VERSION = '5 (Training zusammenstellen)';
 
 const view = document.getElementById('view');
 const titleEl = document.getElementById('title');
@@ -112,13 +112,21 @@ function toast(msg, ms = 2500, action) {
 pages.start = {
   title: 'Trainingsplaner',
   async render() {
-    const [cats, exercises] = await Promise.all([allCategories(), DB.all('exercises')]);
+    const [cats, exercises, unit] = await Promise.all([allCategories(), DB.all('exercises'), getMeta('unit')]);
     const count = id => exercises.filter(e => (e.categories || []).includes(id)).length;
+    const nFav = exercises.filter(e => e.favorite).length;
+    const tile = (id, sym, name, n) => `<button class="cat-tile" data-go="kategorie/${esc(id)}">
+        <span class="sym">${esc(sym || '📁')}</span>
+        <span class="name">${esc(name).replace(/\//g, '/<wbr>')}</span>
+        <small>${n} ${n === 1 ? 'Übung' : 'Übungen'}</small>
+      </button>`;
     return `
       <div class="menu">
         <button class="menu-btn live" data-go="training">
           <span class="sym">🎲</span>
-          <span>Training zusammenstellen<small>Sommer/Winter, Aufwand, Schwerpunkt</small></span>
+          <span>Training zusammenstellen<small>${unit
+            ? 'Letzter Vorschlag vom ' + unit.date.split('-').reverse().join('.')
+            : 'Sommer/Winter, Aufwand, Schwerpunkt'}</small></span>
         </button>
         <button class="menu-btn" data-go="neu">
           <span class="sym">➕</span>
@@ -126,23 +134,31 @@ pages.start = {
         </button>
       </div>
 
-      <h2 class="section">Kategorien</h2>
-      <div class="cat-grid">
-        ${cats.map(c => `<button class="cat-tile" data-go="kategorie/${esc(c.id)}">
-            <span class="sym">${esc(c.sym || '📁')}</span>
-            <span class="name">${esc(c.name).replace(/\//g, '/<wbr>')}</span>
-            <small>${count(c.id)} ${count(c.id) === 1 ? 'Übung' : 'Übungen'}</small>
-          </button>`).join('')}
+      <div class="search">
+        <span class="search-sym">🔍</span>
+        <input id="search" type="search" placeholder="Übung suchen …" autocomplete="off" enterkeyhint="search">
+        <button id="search-clear" class="search-clear" aria-label="Suche löschen">✕</button>
       </div>
+      <div id="search-results" hidden></div>
 
-      <div class="menu after-cats">
-        ${menuBtn('sicherung', '💾', 'Sicherung', 'Sammlung speichern und einspielen')}
-      </div>
-      <div class="status" id="status">Prüfe …</div>`;
+      <div id="start-normal">
+        <h2 class="section">Kategorien</h2>
+        <div class="cat-grid">
+          ${cats.map(c => tile(c.id, c.sym, c.name, count(c.id))).join('')}
+          ${tile('_fav', '⭐', 'Favoriten', nFav)}
+          ${tile('_alle', '📚', 'Alle Übungen', exercises.length)}
+        </div>
+
+        <div class="menu after-cats">
+          ${menuBtn('sicherung', '💾', 'Sicherung', 'Sammlung speichern und einspielen')}
+        </div>
+        <div class="status" id="status">Prüfe …</div>
+      </div>`;
   },
   after() {
     view.querySelectorAll('[data-go]').forEach(b =>
       b.addEventListener('click', () => go(b.dataset.go)));
+    initSearch();
     updateStatus();
   }
 };
@@ -164,8 +180,7 @@ function placeholder(title, sym, etappe) {
   };
 }
 
-// Neue Übung / Kategorie-Liste: siehe uebung.js
-pages.training = placeholder('Training', '🎲', 5);
+// Neue Übung: uebung.js – Kategorie-Liste, Übungsansicht, Suche: sammlung.js – Training: training.js
 pages.sicherung = placeholder('Sicherung', '💾', 6);
 
 // ---------- Navigation (Zurück-Taste von Android funktioniert) ----------
@@ -195,16 +210,28 @@ async function show() {
   titleEl.textContent = page.title;
   backBtn.hidden = page === pages.start;
   view.classList.add('busy'); // keine Doppel-Tipps auf die alte Seite
+  const oldUrls = takeUrls(); // Bildvorschauen der alten Seite
   const html = await page.render(param);
   if (token !== renderToken) return; // inzwischen woanders hin navigiert
   view.classList.remove('busy');
   view.innerHTML = html;
+  oldUrls.forEach(u => URL.revokeObjectURL(u));
   view.scrollTop = 0;
   if (page.after) page.after(param);
 }
 
 backBtn.addEventListener('click', () => goBack(''));
-window.addEventListener('popstate', show);
+// Ist ein Vollbild offen, schließt die Zurück-Taste nur dieses
+let overlayClose = null;
+window.addEventListener('popstate', () => {
+  if (overlayClose) {
+    const f = overlayClose;
+    overlayClose = null;
+    f();
+    return;
+  }
+  show();
+});
 if (!history.state) history.replaceState({ d: 0 }, '', location.href);
 
 // ---------- Vorbereitung: Link aus YouTube/Instagram teilen ----------
