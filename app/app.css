@@ -1,0 +1,200 @@
+/* Markierung für die Offline-Prüfung in sw.js: build-2 */
+:root {
+  /* Hauptfarbe: Vereinsrot TuRa 1893 */
+  --primaer: #a80607;
+  --primaer-hell: #c40809;
+  --tint: #f8e4e4;
+  --tint-zart: #fdf3f3;
+  --erfolg: #2e7d32;
+  --hinter: #f5f4f4;
+  --karte: #ffffff;
+  --text: #1a1a1a;
+  --text-leise: #645e5e;
+  --rand: #ddd7d7;
+  --akzent: #ffb300;
+  --vereinsrot: #c40809;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--hinter);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 18px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  overscroll-behavior: none;
+}
+
+button { font-family: inherit; cursor: pointer; }
+
+/* Kopfzeile in Vereinsrot: links Zurück, Mitte App-Logo + Titel, rechts Vereinslogo */
+.topbar {
+  display: grid;
+  grid-template-columns: 52px 1fr 52px;
+  align-items: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 6px 10px;
+  padding-top: calc(6px + env(safe-area-inset-top));
+  background: var(--vereinsrot);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+.tb-side { display: flex; align-items: center; }
+.tb-side.right { justify-content: flex-end; }
+.tb-center { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+.tb-icon {
+  width: 30px; height: 30px; flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.85);
+}
+.topbar h1 {
+  margin: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 21px; font-weight: 700;
+}
+.tb-club {
+  height: 48px; width: auto;
+  padding: 2px; border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.25);
+}
+
+.icon-btn {
+  background: none; border: 0; color: inherit;
+  font-size: 26px; width: 44px; height: 44px; border-radius: 50%;
+}
+.icon-btn:active { background: rgba(255,255,255,.15); }
+
+main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+main.busy { pointer-events: none; }
+
+/* ---------- Startseite ---------- */
+
+.menu { display: grid; gap: 12px; }
+.menu.after-cats { margin-top: 20px; }
+
+.menu-btn {
+  display: flex; align-items: center; gap: 16px;
+  width: 100%; min-height: 72px;
+  padding: 12px 18px;
+  border: 1px solid var(--rand); border-radius: 14px;
+  background: var(--karte); color: var(--text);
+  font-size: 20px; font-weight: 600; text-align: left;
+}
+.menu-btn:active { background: var(--tint); }
+.menu-btn .sym { font-size: 30px; width: 40px; text-align: center; }
+.menu-btn small { display: block; font-size: 14px; font-weight: 400; color: var(--text-leise); }
+.menu-btn.live { background: var(--primaer); border-color: var(--primaer); color: #fff; }
+.menu-btn.live small { color: rgba(255,255,255,.85); }
+.menu-btn.live:active { background: var(--primaer-hell); }
+
+h2.section {
+  margin: 24px 2px 10px;
+  font-size: 15px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .04em;
+  color: var(--text-leise);
+}
+
+/* Kategorien als Kacheln, zwei nebeneinander */
+.cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cat-tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  min-height: 96px; padding: 12px 14px;
+  border: 1px solid var(--rand); border-radius: 14px;
+  background: var(--karte); color: var(--text);
+  text-align: left;
+}
+.cat-tile:active { background: var(--tint); }
+.cat-tile .sym { font-size: 28px; line-height: 1.1; }
+.cat-tile .name { font-size: 17px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.cat-tile small { font-size: 14px; color: var(--text-leise); }
+
+.status {
+  margin-top: 24px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--karte);
+  border: 1px solid var(--rand);
+  font-size: 15px; color: var(--text-leise); line-height: 1.6;
+}
+.status b { color: var(--text); }
+.ok { color: var(--erfolg); font-weight: 600; }
+.warn { color: #b26a00; font-weight: 600; }
+
+.placeholder { text-align: center; color: var(--text-leise); padding: 48px 16px; }
+.placeholder .sym { font-size: 56px; }
+
+/* ---------- Knöpfe ---------- */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 48px; padding: 10px 18px;
+  border: 1px solid var(--rand); border-radius: 12px;
+  background: var(--karte); color: var(--text);
+  font-size: 17px; font-weight: 600;
+}
+.btn:active { filter: brightness(.93); }
+.btn.primary { background: var(--primaer); border-color: var(--primaer); color: #fff; }
+.btn.danger { background: #fff; border-color: #e0b4b4; color: #c62828; }
+.dlg .btn.danger { background: #c62828; border-color: #c62828; color: #fff; }
+.btn.wide { width: 100%; margin-top: 8px; min-height: 56px; font-size: 19px; }
+
+/* ---------- Dialog, Meldung, Update-Hinweis ---------- */
+
+.dlg-wrap {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  background: rgba(0,0,0,.45);
+}
+.dlg { width: 100%; max-width: 400px; padding: 20px; border-radius: 16px; background: var(--karte); }
+.dlg h2 { margin: 0 0 8px; font-size: 21px; }
+.dlg p { margin: 0 0 18px; color: var(--text-leise); line-height: 1.4; }
+.dlg-body { margin-bottom: 16px; }
+.dlg-btns { display: flex; gap: 10px; justify-content: flex-end; }
+.dlg-btns .btn { flex: 1; }
+.dlg-btns.stacked { flex-direction: column; }
+.dlg-btns.stacked .btn { width: 100%; }
+
+.toast {
+  position: fixed; left: 16px; right: 16px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 40;
+  padding: 14px 16px; border-radius: 12px;
+  background: #263238; color: #fff;
+  font-size: 16px; text-align: center;
+  box-shadow: 0 4px 16px rgba(0,0,0,.25);
+}
+.toast.has-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+.toast-btn {
+  flex-shrink: 0; border: 0; border-radius: 8px; padding: 10px 14px;
+  background: var(--akzent); color: #000; font-weight: 700; font-size: 16px;
+}
+
+.banner {
+  position: fixed; left: 16px; right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px; border-radius: 12px;
+  background: #263238; color: #fff; font-size: 16px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.25);
+}
+.banner button {
+  background: var(--akzent); color: #000; border: 0; border-radius: 8px;
+  padding: 10px 14px; font-weight: 700; font-size: 16px;
+}

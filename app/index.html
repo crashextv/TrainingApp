@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#c40809">
+  <meta name="build" content="build-2">
+  <title>Trainingsplaner</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-side">
+      <button id="btn-back" class="icon-btn" aria-label="Zurück" hidden>&#8592;</button>
+    </div>
+    <div class="tb-center">
+      <img class="tb-icon" src="icons/icon-192.png" alt="">
+      <h1 id="title">Trainingsplaner</h1>
+    </div>
+    <div class="tb-side right">
+      <img class="tb-club" src="icons/verein.png" alt="Vereinslogo">
+    </div>
+  </header>
+
+  <main id="view"></main>
+
+  <div id="update-banner" class="banner" hidden>
+    Neue Version verfügbar
+    <button id="btn-update">Jetzt laden</button>
+  </div>
+
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
