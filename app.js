@@ -1,8 +1,8 @@
 'use strict';
 
 // Versionsnummer der App – wird bei jeder Etappe erhöht.
-// Markierung für die Offline-Prüfung in sw.js: build-2
-const APP_VERSION = '1.1 (Grundgerüst, ohne Kategorie Abschlussspiel)';
+// Markierung für die Offline-Prüfung in sw.js: build-3
+const APP_VERSION = '2 (Übungen anlegen)';
 
 const view = document.getElementById('view');
 const titleEl = document.getElementById('title');
@@ -164,8 +164,7 @@ function placeholder(title, sym, etappe) {
   };
 }
 
-pages.neu = placeholder('Neue Übung', '➕', 2);
-pages.kategorie = placeholder('Kategorie', '📂', 3);
+// Neue Übung / Kategorie-Liste: siehe uebung.js
 pages.training = placeholder('Training', '🎲', 5);
 pages.sicherung = placeholder('Sicherung', '💾', 6);
 
